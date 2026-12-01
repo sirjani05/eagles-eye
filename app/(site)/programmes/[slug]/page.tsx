@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getMockProgrammeById } from "@/data/mock";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -14,11 +15,41 @@ export const generateStaticParams = async () => {
   ];
 };
 
-export default async function ProgrammeDetailsPage({
-  params,
-}: {
+type ProgrammeDetailsPageProps = {
   params: Promise<{ slug: string }>;
-}) {
+};
+
+export default function ProgrammeDetailsPage({
+  params,
+}: ProgrammeDetailsPageProps) {
+  return (
+    <Suspense fallback={<ProgrammeDetailsFallback />}>
+      <ProgrammeDetails params={params} />
+    </Suspense>
+  );
+}
+
+function ProgrammeDetailsFallback() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <section className="bg-primary/90 py-16 px-4">
+        <div className="container mx-auto max-w-4xl animate-pulse space-y-4">
+          <div className="h-5 w-28 rounded bg-primary-foreground/20" />
+          <div className="h-10 w-3/4 rounded bg-primary-foreground/20" />
+          <div className="h-5 max-w-2xl rounded bg-primary-foreground/20" />
+          <span className="sr-only">Loading programme details</span>
+        </div>
+      </section>
+      <section className="py-16 px-4">
+        <div className="container mx-auto max-w-3xl">
+          <div className="h-48 animate-pulse rounded-xl bg-surface" aria-hidden="true" />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+async function ProgrammeDetails({ params }: ProgrammeDetailsPageProps) {
   const { slug } = await params;
   const programme = getMockProgrammeById(slug);
 

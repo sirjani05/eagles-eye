@@ -7,7 +7,8 @@ import { ProgrammeCard } from "@/components/programmes/ProgrammeCard";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Shield, Users, Award, TrendingUp, ArrowRight, Sparkles, Zap, Globe, GraduationCap } from "lucide-react";
+import { Input } from "@/components/ui/Input";
+import { Shield, Users, Award, TrendingUp, ArrowRight, Sparkles, Zap, Globe, GraduationCap, Search } from "lucide-react";
 
 const CATEGORIES = [
   { name: "Data & Analytics", icon: TrendingUp, color: "bg-blue-500/20 text-blue-400", count: 42 },
@@ -21,6 +22,12 @@ const TRUST_STATS = [
   { value: "50+", label: "Verified Providers", icon: Shield },
   { value: "25K+", label: "Active Learners", icon: Users },
   { value: "94%", label: "Satisfaction Rate", icon: Award },
+];
+
+const SEARCH_SUGGESTIONS = [
+  "Beginner online data analysis",
+  "UX design in London",
+  "Online marketing essentials",
 ];
 
 export default function Landing() {
@@ -92,6 +99,37 @@ export default function Landing() {
           <p className="text-lg md:text-xl text-foreground-muted mb-10 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: "100ms" }}>
             Compare programmes from verified providers worldwide. Transparent pricing, honest reviews, and direct applications — all in one place.
           </p>
+          <div className="mx-auto mb-8 max-w-2xl animate-slide-up" style={{ animationDelay: "150ms" }}>
+            <form action="/programmes" method="get" className="flex flex-col gap-3 rounded-2xl border border-border bg-background/80 p-3 shadow-lg backdrop-blur sm:flex-row">
+              <Input
+                type="search"
+                name="search"
+                aria-label="Describe the programme you are looking for"
+                placeholder="What do you want to learn? Try “beginner online data analysis”"
+                leftIcon={<Search className="h-5 w-5" />}
+                required
+                className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+              <Button type="submit" size="lg" className="shrink-0 gap-2">
+                Find programmes
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </form>
+            <p className="mt-2 text-sm text-foreground-muted">
+              Search course topics, formats, and locations in the catalogue.
+            </p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2" aria-label="Suggested searches">
+              {SEARCH_SUGGESTIONS.map((suggestion) => (
+                <Link
+                  key={suggestion}
+                  href={`/programmes?search=${encodeURIComponent(suggestion)}`}
+                  className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-sm text-foreground-muted transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  {suggestion}
+                </Link>
+              ))}
+            </div>
+          </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "200ms" }}>
             <Link href="/programmes">
               <Button size="lg" className="w-full sm:w-auto gap-2">

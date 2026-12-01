@@ -59,6 +59,7 @@ export interface ProgrammeFilters {
   category?: string;
   level?: string;
   mode?: string;
+  location?: string;
   min_cost?: number;
   max_cost?: number;
   provider_id?: string;

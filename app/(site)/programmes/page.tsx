@@ -65,6 +65,7 @@ function ProgrammesContent() {
     category: searchParams.get("category") || undefined,
     level: searchParams.get("level") || undefined,
     mode: searchParams.get("mode") || undefined,
+    location: searchParams.get("location") || undefined,
     min_cost: searchParams.get("min_cost") ? Number(searchParams.get("min_cost")) : undefined,
     max_cost: searchParams.get("max_cost") ? Number(searchParams.get("max_cost")) : undefined,
   });
@@ -142,6 +143,7 @@ function ProgrammesContent() {
     if (filters.category) count++;
     if (filters.level) count++;
     if (filters.mode) count++;
+    if (filters.location?.trim()) count++;
     if (filters.min_cost !== undefined) count++;
     if (filters.max_cost !== undefined) count++;
     return count;
@@ -233,6 +235,11 @@ function ProgrammesContent() {
                     <Globe className="h-3 w-3" /> {filters.mode} <X className="h-3 w-3" />
                   </Badge>
                 )}
+                {filters.location?.trim() && (
+                  <Badge variant="outline" className="gap-1" onClick={() => updateFilters({ location: undefined })}>
+                    <Globe className="h-3 w-3" /> {filters.location} <X className="h-3 w-3" />
+                  </Badge>
+                )}
                 {(filters.min_cost !== undefined || filters.max_cost !== undefined) && (
                   <Badge variant="outline" className="gap-1" onClick={() => updateFilters({ min_cost: undefined, max_cost: undefined })}>
                     <Sparkles className="h-3 w-3" />
@@ -273,6 +280,14 @@ function ProgrammesContent() {
                   onChange={(e) => updateFilters({ mode: e.target.value || undefined })}
                 />
               </div>
+            </div>
+            <div className="mt-4 hidden max-w-sm md:block">
+              <Input
+                label="Location"
+                placeholder="City, country, or online"
+                value={filters.location || ""}
+                onChange={(e) => updateFilters({ location: e.target.value || undefined })}
+              />
             </div>
           </div>
         </section>
@@ -368,6 +383,15 @@ function ProgrammesContent() {
             placeholder="Search programmes..."
             value={filters.search || ""}
             onChange={(e) => updateFilters({ search: e.target.value || undefined })}
+          />
+        </div>
+
+        <div>
+          <h3 className="font-semibold mb-3">Location</h3>
+          <Input
+            placeholder="City, country, or online"
+            value={filters.location || ""}
+            onChange={(e) => updateFilters({ location: e.target.value || undefined })}
           />
         </div>
 

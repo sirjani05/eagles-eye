@@ -14,6 +14,11 @@ type ProgrammeResult = { data: Programme | null; error: ApiError | null };
 type BooleanResult = { data: boolean | null; error: ApiError | null };
 type SaveResult = { data: { id: string; programme_id: string } | null; error: ApiError | null };
 
+const SEARCH_STOP_WORDS = new Set([
+  "a", "an", "and", "for", "in", "me", "of", "on", "the", "to", "with",
+  "course", "courses", "learn", "looking", "programme", "programmes", "want",
+]);
+
 // TEMPORARY MOCK — replace with real backend calls once endpoints are confirmed.
 // This block lets the frontend run against real-looking data before the API is ready.
 
@@ -27,13 +32,31 @@ export async function listProgrammes(
   let result = [...MOCK_PROGRAMMES].filter((p) => p.status === "published");
 
   if (filters.search) {
-    const q = filters.search.toLowerCase();
-    result = result.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.description?.toLowerCase().includes(q) ||
-        p.category?.toLowerCase().includes(q)
-    );
+    const rawQuery = filters.search.toLowerCase().trim();
+    const terms = rawQuery
+      .split(/[^a-z0-9]+/)
+      .filter((term) => term.length > 1 && !SEARCH_STOP_WORDS.has(term));
+    const searchTerms = terms.length > 0 ? terms : [rawQuery];
+
+    if (rawQuery) {
+      result = result.filter((programme) => {
+        const searchableText = [
+          programme.title,
+          programme.description,
+          programme.category,
+          programme.level,
+          programme.mode,
+          programme.location,
+          programme.duration,
+          programme.provider?.name,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return searchTerms.every((term) => searchableText.includes(term));
+      });
+    }
   }
   if (filters.category) {
     result = result.filter((p) => p.category === filters.category);
@@ -43,6 +66,10 @@ export async function listProgrammes(
   }
   if (filters.mode) {
     result = result.filter((p) => p.mode === filters.mode);
+  }
+  if (filters.location?.trim()) {
+    const location = filters.location.toLowerCase().trim();
+    result = result.filter((p) => p.location?.toLowerCase().includes(location));
   }
   if (filters.provider_id) {
     result = result.filter((p) => p.provider_id === filters.provider_id);
