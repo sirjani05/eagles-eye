@@ -1,96 +1,24 @@
-# API Contract — Eagle's Eye
+# Eagle’s Eye data contract
 
-## STATUS: PROPOSED (pending backend confirmation)
-
-This document is a frontend-proposed API contract. GitHub Copilot owns the backend; review and adjust endpoints/shapes as needed. The frontend will use clearly labelled temporary mock data until the real backend is available and this contract is confirmed.
-
-## Base
-
-All requests are made from the frontend service layer (`lib/api/`). No Supabase service-role secret is exposed in browser code. Requests use the Supabase publishable/anonym key plus a JWT session cookie/token where auth is required.
+The browser uses the Supabase publishable/anon key and the signed-in user’s Auth token. Never expose a service-role key. Database authorization is enforced by grants and row-level security, not by hidden UI controls.
 
 ## Auth
 
-### POST /auth/login
-Request: `{ email: string, password: string }`
-Response (200): `{ user: User, session: { access_token: string } }`
-Response (401): `{ error: { message: string } }`
+`/auth` uses Supabase Auth email/password sign-in and signup. Provider forms require a valid authenticated session; the database checks ownership on each write.
 
-### POST /auth/register
-Request: `{ email: string, password: string, full_name?: string, role?: 'learner'|'provider' }`
-Response (200): `{ user: User }`
-Response (400): `{ error: { message: string } }`
+## Public catalogue
 
-### POST /auth/logout
-Request: none
-Response (200): `{ ok: true }`
+- `GET /rest/v1/courses?select=id,provider_id,title,description,course_type,schedule,format,location,duration_weeks,price,currency,status,created_at,updated_at&status=eq.published`
+- Provider names and locations are read separately with `select=id,name,location`.
+- `GET /rest/v1/providers?id=eq.{id}&select=id,owner_id,name,description,location,website,contact_email,created_at,updated_at`
 
-### GET /auth/me
-Response (200): `{ user: User | null }`
-Response (401): `{ error: { message: string } }`
+Public provider requests must never select or return `contact_phone`. The provider detail route lists only published courses.
 
-## Programmes
+## Provider dashboard
 
-### GET /programmes
-Query: `?category=...&level=...&mode=...&min_cost=...&max_cost=...&search=...&provider_id=...&status=...&page=...&limit=...`
-Response (200): `{ data: Programme[], meta: { page, limit, total } }`
+- Load the owner’s profile using the explicit safe provider column list and `owner_id=auth.uid()`.
+- Read the private phone with `POST /rest/v1/rpc/get_my_provider_phone` while authenticated.
+- Insert/update the owner’s profile and course records through PostgREST; RLS and column grants constrain writes.
+- New or edited courses use `status = 'pending_review'`.
 
-### GET /programmes/:id
-Response (200): `{ data: Programme }`
-Response (404): `{ error: { message: string } }`
-
-### POST /programmes  (provider only)
-Request: ProgrammeCreateInput
-Response (201): `{ data: Programme }`
-Response (400): `{ error: { message: string } }`
-Response (403): `{ error: { message: string } }`
-
-### PATCH /programmes/:id  (provider owner or admin)
-Request: Partial<ProgrammeUpdateInput>
-Response (200): `{ data: Programme }`
-Response (403): `{ error: { message: string } }`
-
-### DELETE /programmes/:id  (provider owner or admin)
-Response (200): `{ ok: true }`
-Response (403): `{ error: { message: string } }`
-
-### GET /programmes/:id/saved
-Response (200): `{ data: SavedProgramme[] }`
-
-### POST /programmes/:id/save  (learner only)
-Response (200): `{ data: SavedProgramme }`
-
-### DELETE /programmes/:id/save  (learner only)
-Response (200): `{ ok: true }`
-
-### GET /me/saved  (learner only)
-Response (200): `{ data: Programme[] }`
-
-## Providers
-
-### GET /providers
-Response (200): `{ data: Provider[] }`
-
-### GET /providers/:id
-Response (200): `{ data: Provider & { programmes: Programme[] } }`
-Response (404): `{ error: { message: string } }`
-
-## Admin
-
-### GET /admin/programmes/pending
-Response (200): `{ data: Programme[] }`
-
-### POST /admin/programmes/:id/review
-Request: `{ decision: 'approved'|'rejected', comments?: string }`
-Response (200): `{ data: Programme }`
-Response (403): `{ error: { message: string } }`
-
-### GET /admin/stats
-Response (200): `{ data: { total_programmes: number, pending_reviews: number, total_users: number, total_providers: number } }`
-
-## Error shape (all endpoints)
-
-`{ error: { message: string, status?: number, code?: string } }`
-
-## Types (shared)
-
-See `types/index.ts` for `User`, `Provider`, `Programme`, `SavedProgramme`, `Review`, `UserRole`.
+Column lists and row types live in `src/lib/catalog.ts` and `src/lib/database.types.ts`.

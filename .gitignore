@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.next/
 /.pnp
 .pnp.*
 .yarn/*
@@ -13,9 +14,11 @@
 # testing
 /coverage
 
-# next.js
-/.next/
 /out/
+
+# TanStack Start / Nitro
+/.output/
+/src/routeTree.gen.ts
 
 # production
 /build
@@ -39,4 +42,3 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

@@ -3,40 +3,35 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "payload": "payload",
-    "payload:types": "payload generate:types",
-    "payload:migrate:create": "payload migrate:create",
-    "payload:migrate": "payload migrate",
-    "seed:dev": "tsx scripts/seed.ts"
+    "dev": "vite dev --host 0.0.0.0 --port 8080",
+    "build": "vite build && tsc --noEmit",
+    "start": "node .output/server/index.mjs",
+    "lint": "eslint src vite.config.ts",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:e2e": "python tests/e2e/provider_phone_privacy.py"
   },
   "dependencies": {
-    "@payloadcms/db-postgres": "^3.93.0",
-    "@payloadcms/next": "^3.93.0",
     "@radix-ui/react-slot": "^1.5.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.170.0",
     "class-variance-authority": "^0.7.1",
-    "graphql": "^16.15.0",
     "lucide-react": "^1.71.0",
-    "next": "16.4.5",
-    "payload": "^3.93.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "sharp": "^0.35.5",
-    "zod": "^4.6.7"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "^4",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.5",
+    "nitro": "^3.0.261103-rc",
     "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1"
+  },
+  "type": "module"
 }

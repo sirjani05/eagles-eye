@@ -1,68 +1,21 @@
-# Database Schema — Eagle's Eye
+# Eagle’s Eye Supabase schema
 
-## STATUS: PROPOSED (pending backend confirmation)
-
-This document is a frontend-proposed schema summary used to derive TypeScript types. GitHub Copilot owns the database; this is not a migration and does not create any tables. It reflects the entities needed by the frontend modules.
+The schema is created by `supabase/migrations/20261201150000_provider_phone_privacy.sql`.
 
 ## Tables
 
-### profiles
-- id (uuid, PK) — references auth.users
-- email (text)
-- full_name (text, nullable)
-- role ('learner'|'provider'|'administrator', default 'learner')
-- avatar_url (text, nullable)
-- created_at (timestamptz)
+- `providers`: one reusable profile per Supabase Auth user. Public fields include name, description, location, website, and contact email. `contact_phone` is private.
+- `courses`: structured provider listings with type, schedule, format, location, duration, fee, currency, and moderation status.
+- `course_moderation`: administrator review decisions and notes.
 
-### providers
-- id (uuid, PK)
-- user_id (uuid, FK profiles.id)
-- name (text)
-- description (text, nullable)
-- website (text, nullable)
-- logo_url (text, nullable)
-- contact_email (text, nullable)
-- created_at (timestamptz)
+## Provider phone privacy
 
-### programmes
-- id (uuid, PK)
-- provider_id (uuid, FK providers.id)
-- title (text)
-- description (text, nullable)
-- category (text, nullable)
-- level (text, nullable)
-- duration (text, nullable)
-- cost (numeric, nullable)
-- currency (text, default 'GBP')
-- location (text, nullable)
-- mode ('online'|'in-person'|'hybrid')
-- status ('draft'|'pending_review'|'published'|'rejected', default 'draft')
-- created_at (timestamptz)
-- updated_at (timestamptz)
+Row-level security restricts provider writes to `owner_id = auth.uid()`. The public and authenticated roles have SELECT privileges only on `id`, `owner_id`, `name`, `description`, `location`, `website`, `contact_email`, `created_at`, and `updated_at`; the phone column is not selectable through PostgREST.
 
-### saved_programmes
-- id (uuid, PK)
-- user_id (uuid, FK profiles.id)
-- programme_id (uuid, FK programmes.id)
-- created_at (timestamptz)
-- unique(user_id, programme_id)
+Signed-in owners retrieve their phone through `public.get_my_provider_phone()`. The `SECURITY DEFINER` function checks `owner_id = auth.uid()`, has `search_path = public`, and is executable only by `authenticated`.
 
-### programme_reviews
-- id (uuid, PK)
-- programme_id (uuid, FK programmes.id)
-- reviewer_id (uuid, FK profiles.id, nullable)
-- status ('pending'|'approved'|'rejected')
-- comments (text, nullable)
-- created_at (timestamptz)
+## Course visibility
 
-## Relationships used by frontend
+Only rows with `status = 'published'` are public. Owners can manage their own draft and pending-review courses. Administrators with the `app_metadata.role = 'administrator'` claim manage moderation records.
 
-- profiles.role drives role-based navigation.
-- providers.user_id → profiles (provider owns programmes via provider_id).
-- programmes.provider_id → providers.
-- saved_programmes.user_id → profiles; saved_programmes.programme_id → programmes.
-- programme_reviews.programme_id → programmes; programme_reviews.reviewer_id → profiles.
-
-## Frontend-derived types
-
-See `types/index.ts`.
+Shared row and RPC shapes are defined in `src/lib/database.types.ts`.
