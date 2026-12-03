@@ -22,6 +22,7 @@ export const Route = createRootRoute({
       },
     ],
   }),
+  notFoundComponent: NotFoundComponent,
   component: RootComponent,
 });
 
@@ -92,5 +93,27 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+function NotFoundComponent() {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-5 py-20 text-center lg:px-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.15em] text-primary">
+        Page not found
+      </p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+        We couldn’t find that page.
+      </h1>
+      <p className="mt-3 text-muted-foreground">
+        The link may be incorrect, or the page may have moved.
+      </p>
+      <Link
+        to="/discover"
+        className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+      >
+        Discover courses
+      </Link>
+    </section>
   );
 }

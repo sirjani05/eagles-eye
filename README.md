@@ -20,6 +20,8 @@ Eagle’s Eye helps learners discover structured course listings from small educ
 
 The local app listens on `http://localhost:8080`.
 
+If catalogue requests show “Failed to fetch,” verify that `VITE_SUPABASE_URL` in `.env.local` is the active project URL and that its hostname resolves. A removed or mistyped project URL fails before the app can reach Supabase; restart the dev server after changing environment variables.
+
 ## Catalogue and privacy
 
 Search uses published rows in `public.courses`; results are ranked from stored title, description, type, schedule, format, location, duration, and price fields. Course cards cite their catalogue record and explicitly flag missing details rather than inventing them.
